@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Chirurgia dei grossi animali · mappa concettuale</title>
+<meta name="description" content="Mappa concettuale interattiva di chirurgia di cavallo, puledro, bovino e vitello.">
+<meta property="og:title" content="Chirurgia dei grossi animali">
+<meta property="og:description" content="Mappa concettuale interattiva: cavallo, puledro, bovino e vitello.">
+<meta property="og:image" content="https://samuelpozz-sketch.github.io/mappa-chirurgia-grossi-animali/anteprima.jpg">
+<meta name="theme-color" content="#14181b">
+<link rel="icon" href="sagome/cavallo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="barra">
+  <div id="marchio">Chirurgia dei<br>grossi animali</div>
+  <nav id="viste" aria-label="Sezioni">
+    <button data-v="mappa">Mappa</button><button data-v="tavole">Tavole</button><button data-v="ripasso">Ripasso</button>
+  </nav>
+  <button id="cercaBtn" aria-label="Cerca"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l4.5 4.5"/></svg><span>Cerca</span><kbd>/</kbd></button>
+  <div id="prog"><i><b></b></i><span></span></div>
+  <button id="infoBtn" aria-label="Informazioni">i</button>
+</header>
+<main>
+  <section id="mappa" class="vista" aria-label="Mappa concettuale">
+    <div id="mondo"><svg id="fili" aria-hidden="true"></svg></div>
+    <div id="aiuto">Tocca un'area per aprirla. Trascina per spostarti, usa la rotella per lo zoom.</div>
+    <div id="comandi"><button id="zp" aria-label="Ingrandisci">+</button><button id="zm" aria-label="Rimpicciolisci">−</button><button id="tutto">Vedi tutto</button><button id="espandi">Apri tutte le aree</button></div>
+  </section>
+  <section id="tavole" class="vista" hidden></section>
+  <section id="ripasso" class="vista" hidden></section>
+</main>
+<aside id="scheda" class="foglio" aria-label="Scheda argomento" tabindex="-1"></aside>
+<dialog id="cerca" class="foglio" aria-label="Cerca nella mappa"><input type="search" placeholder="Cerca: Burdizzo, xilazina, volvolo…" autocomplete="off" aria-label="Testo da cercare"><div id="esiti"></div></dialog>
+<dialog id="lente" aria-label="Immagine ingrandita"><div class="q"><img alt=""></div><div class="giu"><button data-l="-1">Precedente</button><p></p><button data-l="1">Successiva</button><button data-l="0">Chiudi</button></div></dialog>
+<dialog id="info" class="foglio"><h2>Che cos'è questa mappa</h2>
+<p>Un riassunto interattivo di 331 pagine di appunti del corso Clinica chirurgica veterinaria 2 (2021-2022), solo per i grossi animali. In ogni scheda trovi le pagine di partenza.</p>
+<p>È materiale di studio: dosi e protocolli vengono dagli appunti e vanno verificati su fonti ufficiali prima di usarli su un animale.</p>
+<p>Le schede segnate come studiate e il ripasso restano salvati solo su questo dispositivo.</p>
+<p>Fotografie e radiografie vengono dagli appunti e appartengono ai rispettivi autori. Sagome degli animali: PhyloPic, pubblico dominio. Le altre illustrazioni sono state disegnate per la mappa.</p>
+<button class="btn pieno" onclick="this.closest('dialog').close()">Chiudi</button></dialog>
+<div id="toast" role="status"></div>
+<script src="icone.js"></script><script src="dati.js"></script><script src="tavole.js"></script><script src="app.js"></script>
+</body>
+</html>

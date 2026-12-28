@@ -1,6 +1,6 @@
-# Chirurgia dei grossi animali
+# Chirurgia veterinaria
 
-Mappa concettuale interattiva di studio: cavallo, puledro, bovino e vitello.
+Mappa concettuale interattiva di studio: grossi animali (cavallo, puledro, bovino, vitello) e piccoli animali (cane, gatto).
 
 https://samuelpozz-sketch.github.io/mappa-chirurgia-grossi-animali/
 

@@ -224,3 +224,10 @@ kbd{font:600 13px Atk;border:1px solid var(--nero3);border-radius:5px;padding:1p
 .n-gruppo[aria-expanded=true]{background:var(--c);color:var(--nero)}
 .n-gruppo[aria-expanded=true] span{background:var(--nero);color:var(--c)}
 @media(min-width:761px){.scena svg.dis{max-height:calc(100vh - 255px)}.legenda button{padding:6px 11px}.lato .legenda{gap:5px}}
+
+#mondi{display:flex;background:var(--nero2);border:1px solid var(--nero3);border-radius:10px;padding:3px}
+#mondi button{padding:7px 13px;border-radius:7px;font-weight:600;color:var(--gesso2);white-space:nowrap}
+#mondi button:hover{color:var(--gesso)}
+#mondi button[aria-pressed=true]{background:var(--ocra,#e9a93a);color:var(--nero)}
+@media(max-width:1180px){#marchio{display:none}#prog{display:none}}
+@media(max-width:760px){#mondi{position:fixed;z-index:19;top:60px;left:0;right:0;border-radius:0;border-width:0 0 1px;background:var(--nero);padding:6px 10px;gap:6px}#mondi button{flex:1;text-align:center;border:1px solid var(--nero3)}.vista{top:113px}}

@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Chirurgia dei grossi animali · mappa concettuale</title>
-<meta name="description" content="Mappa concettuale interattiva di chirurgia di cavallo, puledro, bovino e vitello.">
-<meta property="og:title" content="Chirurgia dei grossi animali">
-<meta property="og:description" content="Mappa concettuale interattiva: cavallo, puledro, bovino e vitello.">
-<meta property="og:image" content="https://samuelpozz-sketch.github.io/mappa-chirurgia-grossi-animali/anteprima.jpg">
+<title>Chirurgia veterinaria · mappa concettuale</title>
+<meta name="description" content="Mappa concettuale interattiva di chirurgia dei grossi e dei piccoli animali.">
+<meta property="og:title" content="Chirurgia veterinaria: mappa concettuale">
+<meta property="og:description" content="Cavallo, bovino, cane e gatto: schede, tavole e domande di ripasso.">
+<meta property="og:image" content="https://samuelpozz-sketch.github.io/mappa-chirurgia-grossi-animali/anteprima-2.jpg">
 <meta name="theme-color" content="#14181b">
 <link rel="icon" href="sagome/cavallo.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header id="barra">
-  <div id="marchio">Chirurgia dei<br>grossi animali</div>
+  <div id="marchio">Chirurgia<br>veterinaria</div>
+  <div id="mondi" role="group" aria-label="Scegli gli animali"><button data-m="grossi" aria-pressed="true">Grossi animali</button><button data-m="piccoli" aria-pressed="false">Piccoli animali</button></div>
   <nav id="viste" aria-label="Sezioni">
     <button data-v="mappa">Mappa</button><button data-v="tavole">Tavole</button><button data-v="ripasso">Ripasso</button>
   </nav>
@@ -36,12 +37,12 @@
 <dialog id="cerca" class="foglio" aria-label="Cerca nella mappa"><input type="search" placeholder="Cerca: Burdizzo, xilazina, volvolo…" autocomplete="off" aria-label="Testo da cercare"><div id="esiti"></div></dialog>
 <dialog id="lente" aria-label="Immagine ingrandita"><div class="q"><img alt=""></div><div class="giu"><button data-l="-1">Precedente</button><p></p><button data-l="1">Successiva</button><button data-l="0">Chiudi</button></div></dialog>
 <dialog id="info" class="foglio"><h2>Che cos'è questa mappa</h2>
-<p>Un riassunto interattivo di 331 pagine di appunti del corso Clinica chirurgica veterinaria 2 (2021-2022), solo per i grossi animali. In ogni scheda trovi le pagine di partenza.</p>
+<p>Un riassunto interattivo di 726 pagine di appunti di clinica chirurgica veterinaria (2021-2022): 331 sui grossi animali e 395 sui piccoli. In ogni scheda trovi le pagine di partenza.</p>
 <p>È materiale di studio: dosi e protocolli vengono dagli appunti e vanno verificati su fonti ufficiali prima di usarli su un animale.</p>
 <p>Le schede segnate come studiate e il ripasso restano salvati solo su questo dispositivo.</p>
 <p>Fotografie e radiografie vengono dagli appunti e appartengono ai rispettivi autori. Sagome degli animali: PhyloPic, pubblico dominio. Le altre illustrazioni sono state disegnate per la mappa.</p>
 <button class="btn pieno" onclick="this.closest('dialog').close()">Chiudi</button></dialog>
 <div id="toast" role="status"></div>
-<script src="icone.js"></script><script src="dati.js"></script><script src="tavole.js"></script><script src="app.js"></script>
+<script src="icone.js?v=2"></script><script src="icone2.js?v=2"></script><script src="dati.js?v=2"></script><script src="tavole.js?v=2"></script><script src="app.js?v=2"></script>
 </body>
 </html>

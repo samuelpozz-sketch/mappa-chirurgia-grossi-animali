@@ -1,8 +1,10 @@
 (()=>{"use strict";
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const AREE=DATI.aree,ARG=DATI.argomenti,byId=Object.fromEntries(ARG.map(a=>[a.id,a])),areaDi=Object.fromEntries(AREE.map(a=>[a.id,a]));
-AREE.forEach(a=>a.arg=ARG.filter(t=>t.area===a.id));
-const ORD=AREE.flatMap(a=>a.arg);
+const TUTTE=DATI.aree,MONDI={grossi:{n:"Grossi animali",t:"Chirurgia dei grossi animali",s:[["cavallo",82],["bovino",60]]},piccoli:{n:"Piccoli animali",t:"Chirurgia dei piccoli animali",s:[["cane",92],["gatto",66]]}};let mondo="grossi",AREE=TUTTE.filter(a=>a.mondo===mondo);
+const ARG=DATI.argomenti,byId=Object.fromEntries(ARG.map(a=>[a.id,a])),areaDi=Object.fromEntries(TUTTE.map(a=>[a.id,a]));
+TUTTE.forEach(a=>a.arg=ARG.filter(t=>t.area===a.id));
+const ORD=TUTTE.flatMap(a=>a.arg);
+const FONTI={v:"neurochirurgia e oculistica",m:"gastroenterologia",o:"ferite, plastica e urinario"},pag=t=>typeof t.pagine[0]==="number"?`appunti p. ${t.pagine[0]}${t.pagine[1]>t.pagine[0]?"–"+t.pagine[1]:""}`:"appunti di "+t.pagine.map(p=>`${FONTI[p.fonte]} p. ${p.da}${p.a>p.da?"–"+p.a:""}`).join(", ");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem("mcga-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("mcga-"+k,JSON.stringify(v))}catch{}}};
@@ -12,11 +14,11 @@ const TIPO={testo:"M2 4h12M2 8h12M2 12h8",elenco:"M2 4h.1M2 8h.1M2 12h.1M6 4h8M6
 const tipoIco=t=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPO[t]}"/></svg>`;
 
 /* ---------- MAPPA ---------- */
-const mappa=$("#mappa"),mondo=$("#mondo"),fili=$("#fili");
+const mappa=$("#mappa"),piano=$("#mondo"),fili=$("#fili");
 const aperte=new Set(),gAperti=new Set(),argAperti=new Set();let corrente=null,cam={x:0,y:0,k:1};const nodi=new Map();
 const thumb=t=>{const f=t.figure&&t.figure[0];return f?`<span class="min" style="background-image:url(img/mini/${f.file})"></span>`:`<span class="min vuota">${ICONE[t.area]}</span>`};
 function albero(){
-  const r={k:"root",t:"root",c:"#f0efe6",f:[]};
+  const r={k:"root-"+mondo,t:"root",c:"#f0efe6",f:[]};
   AREE.forEach((a,i)=>{const n={k:"a:"+a.id,t:"area",d:a,c:a.colore,lato:i<Math.ceil(AREE.length/2)?1:-1,f:[],p:r};r.f.push(n);
     const met=(t,n)=>{const m={k:"t:"+t.id,t:"topic",d:t,c:a.colore,lato:n.lato,f:[],p:n};n.f.push(m);
       if(argAperti.has(t.id))t.sezioni.forEach((s,j)=>m.f.push({k:`s:${t.id}:${j}`,t:"sez",d:s,arg:t,j,c:a.colore,lato:n.lato,f:[],p:m}))};
@@ -24,12 +26,12 @@ function albero(){
   return r}
 function crea(n){
   const e=document.createElement(n.t==="root"?"div":"button");e.className="n n-"+n.t;e.style.setProperty("--c",n.c);
-  if(n.t==="root")e.innerHTML=`<div class="sag"><img src="sagome/cavallo.svg" height="82" alt=""><img src="sagome/bovino.svg" height="60" alt=""></div><h1>Chirurgia dei grossi animali</h1><small>${AREE.length} aree, ${ARG.length} argomenti</small>`;
+  if(n.t==="root")e.innerHTML=`<div class="sag">${MONDI[mondo].s.map(([f,h])=>`<img src="sagome/${f}.svg" height="${h}" alt="">`).join("")}</div><h1>${MONDI[mondo].t}</h1><small>${AREE.length} aree, ${AREE.reduce((x,a)=>x+a.arg.length,0)} argomenti</small>`;
   if(n.t==="area"){e.innerHTML=`<span class="ico">${ICONE[n.d.id]}</span><span><b>${esc(n.d.titolo)}</b><span>${n.d.arg.length} argomenti</span></span>`;e.onclick=()=>apriArea(n.d.id)}
   if(n.t==="gruppo"){e.innerHTML=`<b>${esc(n.d.titolo)}</b><span>${n.d.arg.length}</span>`;e.onclick=()=>apriGruppo(n)}
   if(n.t==="topic"){e.innerHTML=`${thumb(n.d)}<span><b>${esc(n.d.titolo)}</b><small>${esc(n.d.specie.join(", "))}</small></span>`;e.onclick=()=>vai("argomento/"+n.d.id)}
   if(n.t==="sez"){e.innerHTML=tipoIco(n.d.tipo)+`<span>${esc(n.d.titolo)}</span>`;e.onclick=()=>{if(corrente!==n.arg.id)vai("argomento/"+n.arg.id);setTimeout(()=>saltaSez(n.j),60)}}
-  mondo.append(e);return e}
+  piano.append(e);return e}
 const LX={area:219,gruppo:555,topic:561,sez:897},G2=300;
 function disponi(r){
   if(stretto()){let y=0;const W=Math.min(innerWidth-24,420),cx=W/2;const giu=(n,l)=>{n.x=l<0?cx-n.w/2:l*24;n.y=y;y+=n.h+(l<0?26:10);n.f.forEach(f=>giu(f,l+1))};giu(r,-1);return}
@@ -64,7 +66,7 @@ function linee(){let h="";const st=stretto();
     h+=`<path d="${d}" stroke="${n.c}" stroke-width="${{area:6,gruppo:4.5,topic:3.5,sez:2}[n.t]}" opacity="${v.o}"/>`}
   fili.innerHTML=h}
 let camA=0;
-function applica(){mondo.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;mappa.style.backgroundPosition=`${cam.x}px ${cam.y}px`}
+function applica(){piano.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;mappa.style.backgroundPosition=`${cam.x}px ${cam.y}px`}
 function muovi(a,D=calmo?1:460){cancelAnimationFrame(camA);const da={...cam},t0=performance.now();const p=t=>{const u=Math.min(1,Math.max(0,(t-t0)/D)),z=1-(1-u)**3;for(const k in da)cam[k]=da[k]+(a[k]-da[k])*z;applica();if(u<1)camA=requestAnimationFrame(p)};p(calmo?t0+D:t0)}
 const areaVista=()=>{const w=mappa.clientWidth-($("#scheda").classList.contains("aperta")&&!stretto()?$("#scheda").offsetWidth:0);return{w,h:mappa.clientHeight}};
 function inquadra(ns,max=1.05){
@@ -104,9 +106,9 @@ const COR={testo:s=>`<p>${rich(s.testo)}</p>`,elenco:s=>`<ul class="voci">${s.vo
  grafico,flusso:s=>`<div class="flu"><span class="box">${rich(s.radice.testo)}</span>${rami(s.radice.rami)}</div>`};
 function sezHtml(s,j){if(s.tipo==="attenzione")return`<section class="sez" id="sez${j}"><div class="att"><h3>${tipoIco("attenzione").replace("<svg","<svg width=20 height=20")}${esc(s.titolo)}</h3><p>${rich(s.testo)}</p></div></section>`;
   return`<section class="sez" id="sez${j}"><h3>${esc(s.titolo)}</h3>${COR[s.tipo](s)}</section>`}
-function scheda(id){const t=byId[id],a=areaDi[t.area],i=ORD.indexOf(t),pr=ORD[i-1],su=ORD[i+1],f=fatti.has(id);sch.style.setProperty("--c",a.colore);
+function scheda(id){const t=byId[id],a=areaDi[t.area],i=ORD.indexOf(t),vic=k=>{const x=ORD[k];return x&&areaDi[x.area].mondo===a.mondo?x:null},pr=vic(i-1),su=vic(i+1),f=fatti.has(id);sch.style.setProperty("--c",a.colore);
   const figg=t.figure||[];
-  sch.innerHTML=`<div class="testa"><div><button class="briciola">${esc(a.titolo)}</button><h2>${esc(t.titolo)}</h2><div class="meta">${esc(t.specie.join(", "))} · appunti p. ${t.pagine[0]}${t.pagine[1]>t.pagine[0]?"–"+t.pagine[1]:""}</div></div><div class="ill">${ICONE[a.id]}</div></div>
+  sch.innerHTML=`<div class="testa"><div><button class="briciola">${esc(a.titolo)}</button><h2>${esc(t.titolo)}</h2><div class="meta">${esc(t.specie.join(", "))} · ${pag(t)}</div></div><div class="ill">${ICONE[a.id]}</div></div>
   <div class="attrezzi"><button class="btn ${f?"pieno":""}" data-x="fatto" aria-pressed="${f}">${f?"Studiato":"Segna studiato"}</button><button class="btn" data-x="link">Copia link</button><button class="btn chiudi" data-x="chiudi">Chiudi</button></div>
   <div class="corpo"><p class="breve">${rich(t.inBreve)}</p><ul class="indice">${t.sezioni.map((s,j)=>`<li><button data-s="${j}">${esc(s.titolo)}</button></li>`).join("")}${figg.length?`<li><button data-s="fig">Immagini (${figg.length})</button></li>`:""}<li><button data-s="dom">Domande</button></li></ul>
   ${t.sezioni.map(sezHtml).join("")}
@@ -139,7 +141,7 @@ function apriCerca(){if(!indice)faiIndice();cer.showModal();inp.select();cerca()
 function cerca(){const q=norm(inp.value.trim());sel=0;if(q.length<2){esi.innerHTML="<p>Scrivi una malattia, una tecnica, un farmaco o uno strumento.</p>";return}
   const pp=q.split(/\s+/);const r=indice.map(x=>{let p=0;for(const w of pp){const a=x.nt.includes(w),b=x.nx.includes(w),c=x.na.includes(w);if(!a&&!b&&!c)return null;p+=(a?(x.j==null?12:6):0)+(b?2:0)+(c?1:0)}return pp.some(w=>x.nt.includes(w)||x.nx.includes(w))?{x,p}:null}).filter(Boolean).sort((a,b)=>b.p-a.p).slice(0,40);
   esi.innerHTML=r.length?r.map(({x},i)=>{const w=pp.find(w=>x.nx.includes(w));let i0=w?x.nx.indexOf(w):0,da=Math.max(0,i0-50),fr=(da?"…":"")+x.tx.slice(da,i0+110)+(x.tx.length>i0+110?"…":"");let h=esc(fr);if(w&&x.nx.length===x.tx.length){const o=esc(x.tx.substr(i0,w.length));h=h.replace(o,`<mark>${o}</mark>`)}
-    return`<button class="${i?"":"on"}" style="--c:${areaDi[x.t.area].colore}" data-t="${x.t.id}" data-j="${x.j??""}"><strong>${esc(x.j==null?x.t.titolo:x.t.titolo+" · "+x.ti)}</strong><small>${h}</small></button>`}).join(""):"<p>Nessun risultato. Prova con una parola sola.</p>"}
+    return`<button class="${i?"":"on"}" style="--c:${areaDi[x.t.area].colore}" data-t="${x.t.id}" data-j="${x.j??""}"><strong>${esc(x.j==null?x.t.titolo:x.t.titolo+" · "+x.ti)}</strong><small>${esc(areaDi[x.t.area].titolo)}, ${MONDI[areaDi[x.t.area].mondo].n.toLowerCase()}<br>${h}</small></button>`}).join(""):"<p>Nessun risultato. Prova con una parola sola.</p>"}
 inp.addEventListener("input",cerca);
 inp.addEventListener("keydown",e=>{const b=$$("button",esi);if(!b.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[sel].classList.remove("on");sel=(sel+(e.key==="ArrowDown"?1:-1)+b.length)%b.length;b[sel].classList.add("on");b[sel].scrollIntoView({block:"nearest"})}if(e.key==="Enter"){e.preventDefault();b[sel].click()}});
 esi.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cer.close();vai("argomento/"+b.dataset.t);if(b.dataset.j!=="")setTimeout(()=>saltaSez(b.dataset.j),420)});
@@ -149,31 +151,34 @@ $$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()
 /* ---------- RIPASSO ---------- */
 let filtro="tutte",mazzo=[],carta=null,girata=false;const esiti=mem.get("quiz",{});
 const CARTE=ORD.flatMap(t=>t.domande.map((q,i)=>({id:t.id+"#"+i,q,t})));
-function mescola(){const c=CARTE.filter(c=>filtro==="tutte"||(filtro==="rivedere"?esiti[c.id]===0:c.t.area===filtro));for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}const p=c=>esiti[c.id]===0?0:esiti[c.id]==null?1:2;mazzo=c.sort((a,b)=>p(a)-p(b));carta=mazzo.shift()||null;girata=false}
-function ripasso(){if(!carta&&!mazzo.length)mescola();const sa=CARTE.filter(c=>esiti[c.id]===1).length,no=CARTE.filter(c=>esiti[c.id]===0).length;
+function mescola(){const c=CARTE.filter(c=>areaDi[c.t.area].mondo===mondo).filter(c=>filtro==="tutte"||(filtro==="rivedere"?esiti[c.id]===0:c.t.area===filtro));for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]]}const p=c=>esiti[c.id]===0?0:esiti[c.id]==null?1:2;mazzo=c.sort((a,b)=>p(a)-p(b));carta=mazzo.shift()||null;girata=false}
+function ripasso(){if(!carta&&!mazzo.length)mescola();const mie=CARTE.filter(c=>areaDi[c.t.area].mondo===mondo),sa=mie.filter(c=>esiti[c.id]===1).length,no=mie.filter(c=>esiti[c.id]===0).length;
   const a=carta&&areaDi[carta.t.area];
   $("#ripasso").innerHTML=`<div class="rip"><h2>Ripasso</h2><div class="filtri"><button data-fi="tutte" aria-pressed="${filtro==="tutte"}">Tutte</button><button data-fi="rivedere" aria-pressed="${filtro==="rivedere"}">Da rivedere (${no})</button>${AREE.map(x=>`<button data-fi="${x.id}" style="--c:${x.colore}" aria-pressed="${filtro===x.id}">${esc(x.titolo)}</button>`).join("")}</div>
   ${carta?`<div class="carta foglio" style="--c:${a.colore}"><div class="cima"><span>${esc(a.titolo)}</span><span>${mazzo.length+1} rimaste</span></div><div class="d">${rich(carta.q.d)}</div>${girata?`<div class="r">${rich(carta.q.r)}</div><div class="az"><button class="btn pieno" data-e="1">La sapevo</button><button class="btn" data-e="0">Da rivedere</button><button class="btn" data-e="s">Apri la scheda</button></div>`:`<div class="az"><button class="btn pieno" data-e="g">Mostra la risposta</button></div>`}</div>`:`<p class="conta">${filtro==="rivedere"?"Nessuna domanda da rivedere.":"Hai finito questo mazzo."} <button data-e="r">Ricomincia</button></p>`}
-  <p class="conta">${CARTE.length} domande: ${sa} sapute, ${no} da rivedere${sa+no?` · <button data-e="z">Azzera</button>`:""}</p></div>`}
+  <p class="conta">${mie.length} domande: ${sa} sapute, ${no} da rivedere${sa+no?` · <button data-e="z">Azzera</button>`:""}</p></div>`}
 $("#ripasso").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const{fi,e:x}=b.dataset;
   if(fi){filtro=fi;mescola()}else if(x==="g")girata=true;else if(x==="s")return vai("argomento/"+carta.t.id);else if(x==="r"){if(filtro==="rivedere")filtro="tutte";mescola()}
-  else if(x==="z"){for(const k in esiti)delete esiti[k];mem.set("quiz",esiti);mescola()}
+  else if(x==="z"){CARTE.forEach(c=>{if(areaDi[c.t.area].mondo===mondo)delete esiti[c.id]});mem.set("quiz",esiti);mescola()}
   else{esiti[carta.id]=+x;mem.set("quiz",esiti);carta=mazzo.shift()||null;girata=false}
   const v=ripasso();const f=$(".carta .btn");if(f&&!fi)f.focus({preventScroll:true})});
 
 /* ---------- PERCORSI ---------- */
 let vista="",ultimaVista="mappa";
 const vai=h=>{if(location.hash==="#/"+h)percorso();else location.hash="/"+h};window.vai=vai;
+function cambia(m){if(m===mondo||!MONDI[m])return;mondo=m;AREE=TUTTE.filter(a=>a.mondo===m);mem.set("mondo",m);chiudiTutte();etichetta();filtro="tutte";mazzo=[];carta=null;segna()}
+const segna=()=>$$("#mondi button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mondo));
+$$("#mondi button").forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m===mondo&&!corrente)return;if(corrente||vista==="mappa"){vai("mappa/"+m)}else if(vista==="tavole")vai("tavole/"+TAVOLE.T.find(t=>(t.mondo||"grossi")===m).id);else{cambia(m);ripasso()}});
 function mostra(v){vista=v;["mappa","tavole","ripasso"].forEach(x=>$("#"+x).hidden=x!==v);$$("#viste button").forEach(b=>b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 function percorso(){const[p,x]=decodeURIComponent(location.hash.slice(2)).split("/");
-  if(p==="argomento"&&byId[x]){const t=byId[x],primo=!vista;if(primo)mostra("mappa");corrente=x;if(aperte.size<=1){chiudiTutte()}aperte.add(t.area);{const ar=areaDi[t.area],gi=(ar.gruppi||[]).findIndex(g=>g.arg.includes(x));if(gi>=0)gAperti.add(`g:${ar.id}:${gi}`)}argAperti.clear();argAperti.add(x);$("#aiuto").style.opacity=0;scheda(x);document.title=t.titolo+" · Chirurgia dei grossi animali";
+  if(p==="argomento"&&byId[x]){const t=byId[x],primo=!vista;cambia(areaDi[t.area].mondo);if(primo)mostra("mappa");corrente=x;if(aperte.size<=1){chiudiTutte()}aperte.add(t.area);{const ar=areaDi[t.area],gi=(ar.gruppi||[]).findIndex(g=>g.arg.includes(x));if(gi>=0)gAperti.add(`g:${ar.id}:${gi}`)}argAperti.clear();argAperti.add(x);$("#aiuto").style.opacity=0;scheda(x);document.title=t.titolo+" · Chirurgia veterinaria";
     if(vista==="mappa"){etichetta();disegna();if(!stretto())inquadra(tutti(trova("t:"+x)));else inquadra([trova("t:"+x)])}return}
-  document.title="Chirurgia dei grossi animali · mappa concettuale";const era=corrente;corrente=null;sch.classList.remove("aperta");
-  if(p==="tavole"){mostra("tavole");TAVOLE.mostra($("#tavole"),x,byId,areaDi);ultimaVista="tavole/"+(x||"");return}
+  document.title="Chirurgia veterinaria · mappa concettuale";const era=corrente;corrente=null;sch.classList.remove("aperta");
+  if(p==="tavole"){const tv=TAVOLE.T.find(t=>t.id===x);if(tv)cambia(tv.mondo||"grossi");mostra("tavole");TAVOLE.mostra($("#tavole"),x,byId,areaDi,mondo);ultimaVista="tavole/"+(x||"");return}
   if(p==="ripasso"){mostra("ripasso");ripasso();ultimaVista="ripasso";return}
-  mostra("mappa");ultimaVista="mappa";
+  if(MONDI[x])cambia(x);else if(areaDi[x])cambia(areaDi[x].mondo);mostra("mappa");ultimaVista="mappa";
   if(areaDi[x]){chiudiTutte();aperte.add(x);etichetta();disegna();inquadra(stretto()?[trova("a:"+x)]:tutti(trova("a:"+x)))}
-  else{disegna();if(era){const a=byId[era].area;aperte.has(a)&&inquadra(stretto()?[trova("t:"+era)]:tutti(trova("a:"+a)))}else inquadra(tutti(radice))}}
+  else{disegna();if(era&&!MONDI[x]){const a=byId[era].area;aperte.has(a)&&inquadra(stretto()?[trova("t:"+era)]:tutti(trova("a:"+a)))}else inquadra(tutti(radice))}}
 $$("#viste button").forEach(b=>b.onclick=()=>vai(b.dataset.v));
 addEventListener("hashchange",percorso);
 let rw=innerWidth;addEventListener("resize",()=>{if(vista!=="mappa"||innerWidth===rw)return;rw=innerWidth;disegna();inquadra(corrente?tutti(trova("t:"+corrente)):tutti(radice))});
@@ -181,5 +186,5 @@ addEventListener("keydown",e=>{if($("dialog[open]")){if(len.open){if(e.key==="Ar
   if(e.target.matches("input"))return;if(e.key==="/"||(e.key==="k"&&(e.metaKey||e.ctrlKey))){e.preventDefault();apriCerca()}
   else if(e.key==="Escape"&&corrente)vai(ultimaVista);
   else if(corrente&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const n=ORD[ORD.indexOf(byId[corrente])+(e.key==="ArrowRight"?1:-1)];n&&vai("argomento/"+n.id)}});
-progresso();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{percorso()});
+if(MONDI[mem.get("mondo")]&&!location.hash)cambia(mem.get("mondo"));segna();progresso();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{percorso()});
 })();
